@@ -2,7 +2,7 @@
 
 ## 1. Project Overview & Source of Truth
 - **Project:** Collaborative Notion-like workspace (`Notion_Clone`) built as a modular monolith.
-- **Primary Spec:** Always read `docs/requirements.md` before planning or writing code. All implementations must strictly satisfy the acceptance criteria in Section 4 (`FR-1` to `FR-8`), non-functional requirements in Section 5, API/schema contracts in Section 6, and screen flows in Section 7, and delivery criteria in Section 8. Flag conflicts and propose resolutions before implementing affected work.
+- **Primary Spec:** Always read `docs/requirements.md` before planning or writing code. All implementations must strictly satisfy the acceptance criteria in Section 4 (`FR-1` to `FR-8`), non-functional requirements in Section 5, API/schema contracts in Section 6, screen flows in Section 7, and delivery criteria in Section 8. Flag conflicts and propose resolutions before implementing affected work.
 - **Scope Boundary:** Implement Phase 1 requirements only. Do **not** add out-of-scope Phase 2 features (WebSockets/STOMP, Yjs/CRDTs, Redis, MinIO/S3, RabbitMQ/Kafka, OAuth2/Google login, public page links, full-text search, or AI features) during Phase 1 unless explicitly instructed.
 
 ---
@@ -52,7 +52,7 @@
    - Passwords must be BCrypt-hashed and never logged.
    - Refresh tokens must be hashed before DB storage, rotated on every `/api/auth/refresh` call, and revoked for the current session on logout. On password change, revoke all other sessions per FR-8.
    - Login failures must return a generic `"Invalid credentials"` message and enforce IP rate limiting (block for 15 minutes after 5 failed attempts in 10 minutes).
-   - Create the personal workspace and its OWNER membership atomically with registration. Every workspace must have exactly one OWNER matching `workspaces.owner_id`. Prevent owner reassignment, removal, departure and demotion. Follow Section 2 for member permissions and FR-2 for permanent workspace deletion.
+   - Create the personal workspace and its OWNER membership atomically with registration. Every workspace must have exactly one OWNER matching `workspaces.owner_id`. Prevent owner reassignment, removal, departure and demotion. Follow Section 2 of `docs/requirements.md` for member permissions and FR-2 for permanent workspace deletion.
    - Enforce workspace membership and role permissions on the server for every workspace, page, and block endpoint.
    - Return `404 Not Found` (not `403`) when a user requests a workspace or resource they are not a member of, so resource existence is not leaked; return `403 Forbidden` when a workspace member lacks the required role (e.g., `VIEWER` attempting to edit).
 5. **Error Handling & Observability:**
@@ -85,9 +85,9 @@
 ---
 
 ## 5. Development Workflow & Verification Gates
-1. **Plan Before Coding:** For every feature slice, inspect the codebase and `docs/requirements.md` first, propose the exact files, migrations, endpoints/components, and tests, and wait for approval before writing code.
-2. **Mandatory Backend Verification:** Before concluding any backend task, run `cd backend && ./mvnw test`. All JUnit/Mockito unit tests and Testcontainers PostgreSQL integration tests must pass.
-3. **Mandatory Frontend Verification:** Before concluding any frontend task, run `cd frontend && npm run lint && npm run build`. Zero TypeScript or ESLint errors are permitted.
+1. **Plan Before Coding:** For every feature slice, inspect the codebase and `docs/requirements.md` first, propose the exact files, migrations, endpoints/components, and tests, and wait for approval before proceeding. Plan approval alone does not authorize code changes.
+2. **Mandatory Backend Verification:** After backend implementation changes, run `cd backend && ./mvnw test`. All JUnit/Mockito unit tests and Testcontainers PostgreSQL integration tests must pass.
+3. **Mandatory Frontend Verification:** After frontend implementation changes, run `cd frontend && npm run lint && npm run build`. Zero TypeScript or ESLint errors are permitted.
 4. **Guardrails:**
    - Never commit `.env` files, credentials, JWT secrets, or API keys. Keep secrets in environment variables with safe defaults/placeholders in `.env.example`.
    - List any new Maven or npm dependencies in the plan before installing them.
@@ -106,6 +106,18 @@
 ## 7. Implementation and Learning
 
 - Work on one approved feature slice at a time. Explain important choices and trade-offs in plain language. Prefer simple designs that meet Phase 1 requirements.
-- Add or update tests for changed behavior. Include failure paths and role boundaries where relevant. Maintain at least 70% line coverage on service classes. CI must run tests on every push.
+- Ensure changed behavior is covered by appropriate tests. Include failure paths and role boundaries where relevant. Maintain at least 70% line coverage on service classes. CI must run tests on every push.
 - For full-stack changes, run both verification gates in Section 5. Report failures and skipped checks accurately, including any environmental blockers.
 - After implementation, summarize what changed, the files involved, how it works, key concepts, verification results, manual checks and remaining work.
+- Default to hands-on learning. The developer writes application code, configuration and tests unless explicitly delegated. Follow Section 6 for documentation.
+- Guide the developer one task at a time. Explain concepts, implementation steps and acceptance criteria. Prefer hints and pseudocode before complete solutions.
+- Review developer-written code for correctness, security, performance and maintainability. Explain issues before suggesting fixes. Connect concepts to interview preparation when relevant.
+
+## 8. Git Workflow
+
+- Follow GitHub Flow. Use a dedicated branch for each feature or independent task, created from the latest `main`.
+- Check the current branch and working tree before implementation. Flag branch mismatches and preserve unrelated changes.
+- Use branch prefixes such as `feature/`, `fix/`, `chore/`, `docs/`, `refactor/`, `perf/` and `ci/`.
+- Suggest Conventional Commit messages and pull request descriptions when requested.
+- The developer handles Git operations. Do not perform Git write operations without explicit authorization.
+- Before recommending a merge, review changes, applicable acceptance criteria, verification results and documentation. Report any outstanding checks.
